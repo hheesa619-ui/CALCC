@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Калькулятор крыши — Gutko Romuald (Премиум)</title>
+<style>
+  /* ========== Theme: Steel / Professional ========== */
+  :root{
+    --bg-1: #0f1724; /* deep slate */
+    --panel: #f7f8fa;
+    --muted: #6b7280;
+    --accent: #2b6b9f;
+    --accent-2:#415165;
+    --glass: rgba(255,255,255,0.92);
+    --card-radius:14px;
+    --shadow: 0 10px 30px rgba(2,6,23,0.35);
+    --success: #10b981;
+  }
+  html,body{height:100%;margin:0;font-family: Inter, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background: linear-gradient(180deg,#0b1220 0%, #0f1724 100%); color:#0b1724}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+  .container{width:100%;max-width:1100px;padding:18px;border-radius:var(--card-radius);background:linear-gradient(180deg,#f7f8fa 0%, #f1f4f8 100%);box-shadow:var(--shadow)}
+  .header{display:flex;gap:12px;align-items:center}
+  .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#e6eef6,#cfd8e3);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(11,22,34,0.06)}
+  .logo svg{width:40px;height:40px}
+  h1{margin:0;font-size:20px;color:#111827}
+  p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+  .layout{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:16px}
+  @media(max-width:980px){ .layout{grid-template-columns:1fr} }
+
+  /* Left: form */
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(247,249,252,0.98));padding:16px;border-radius:12px;border:1px solid rgba(15,23,42,0.03)}
+  .group{margin-bottom:12px}
+  label{display:block;font-size:13px;color:#111827;margin-bottom:6px}
+  .field{display:flex;align-items:center;gap:8px;background:rgba(10,16,24,0.02);padding:8px;border-radius:10px;border:1px solid rgba(11,22,34,0.03)}
+  input[type="text"], input[type="number"], select{border:0;background:transparent;outline:none;font-size:15px;width:100%}
+  .row{display:flex;gap:10px}
+  .small{width:120px}
+  .muted{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .controls{display:flex;gap:8px;margin-top:8px}
+  button.primary{background:linear-gradient(180deg,#334155,#0b2940);color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 6px 14px rgba(11,22,34,0.08)}
+  button.ghost{background:transparent;border:1px solid rgba(11,22,34,0.06);padding:8px 12px;border-radius:10px;cursor:pointer;color:#0b2940}
+  .toggle{display:flex;gap:8px;align-items:center}
+
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+
+  /* RIGHT: results */
+  .results{background:linear-gradient(180deg,#ffffff,#fbfdff);padding:16px;border-radius:12px;border:1px solid rgba(11,22,34,0.03)}
+  .section{display:flex;align-items:center;justify-content:space-between}
+  .section h3{margin:0;font-size:15px;color:#0b2940}
+  .result-list{margin-top:12px}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);margin-bottom:8px;border:1px solid rgba(11,22,34,0.03)}
+  .k{color:var(--muted);font-size:13px}
+  .v{font-weight:700;color:#0b2940}
+  .signature{margin-top:14px;text-align:center;font-size:13px;color:#263246;font-weight:600}
+
+  /* premium tag */
+  .tag{padding:6px 8px;border-radius:8px;background:#0b1724;color:#fff;font-weight:700;font-size:12px}
+
+  /* small helpers */
+  .muted-inline{color:var(--muted);font-size:12px}
+  .inline{display:inline-flex;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="container" role="application" aria-label="Roof calculator premium">
+    <div class="header">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3L2 11h3v8h6v-6h2v6h6v-8h3L12 3z" fill="#0b2940"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Калькулятор крыши — Премиум</h1>
+        <p class="lead">1/2/4/вальмовая. Высота, длина стропил, площади. Отдельный раздел ПРЕМИУМ для точных расчётов.</p>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <div class="tag">ПРЕМИУМ</div>
+      </div>
+    </div>
+
+    <div class="layout" style="margin-top:16px">
+      <!-- LEFT: Inputs -->
+      <section class="panel" aria-labelledby="inputs">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <strong id="inputs">Вводные параметры</strong>
+            <div class="muted">Выбери тип крыши и задай размеры</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <label class="muted-inline">Режим</label>
+            <select id="modeSimple" style="padding:6px;border-radius:8px;border:1px solid rgba(11,22,34,0.04)">
+              <option value="simple">Простая</option>
+              <option value="advanced">Расширенная</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group" style="margin-top:12px">
+          <label>Тип крыши</label>
+          <div class="field">
+            <select id="roofType" style="border:0;background:transparent;font-weight:600">
+              <option value="one">Односкатная</option>
+              <option value="two">Двускатная</option>
+              <option value="four">Четырёхскатная (вальмовая)</option>
+              <option value="palm">Пальмовая (n-скатная)</option>
+              <option value="premium">ПРЕМИУМ (одн/двух)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="row" style="gap:12px">
+            <div style="flex:1">
+              <label>Длина коробки L (м)</label>
+              <div class="field"><input id="len" type="text" inputmode="decimal" placeholder="например, 8.0" value="8"></div>
+            </div>
+            <div style="flex:1">
+              <label>Ширина коробки W (м)</label>
+              <div class="field"><input id="wid" type="text" inputmode="decimal" placeholder="например, 6.0" value="6"></div>
+            </div>
+          </div>
+          <div class="muted" style="margin-top:6px">Длина опциональна для односкатной — если не задать, площадь не считается</div>
+        </div>
+
+        <div class="group">
+          <div class="row" style="align-items:center;gap:10px">
+            <div style="flex:1">
+              <label>Угол ската (°)</label>
+              <div class="field"><input id="angleVal" type="text" inputmode="decimal" value="23"></div>
+            </div>
+            <div style="width:140px">
+              <label>&nbsp;</label>
+              <input id="angleRange" type="range" min="0" max="60" step="0.1" value="23" style="width:100%">
+            </div>
+          </div>
+        </div>
+
+        <!-- Two options -->
+        <div id="twoOptions" style="display:none" class="group">
+          <label>Смещение конька от центра (м, + вправо)</label>
+          <div class="field small"><input id="offset" type="text" inputmode="decimal" placeholder="0" value="0"></div>
+          <div class="muted">Диапазон ±(W/2)</div>
+        </div>
+
+        <!-- Four (hip) with manual ridge -->
+        <div id="fourOptions" style="display:none" class="group">
+          <label>Вариант 4-скатной</label>
+          <div class="field small">
+            <select id="fourMode" style="border:0;background:transparent">
+              <option value="hip">Вальмовая (ridge вдоль длины)</option>
+              <option value="pyramid">Шатровая / Пирамидальная (пик в центре)</option>
+            </select>
+          </div>
+          <div style="margin-top:8px">
+            <label>Длина конька (ridge) вручную (м) — опция</label>
+            <div class="field small"><input id="ridgeLen" type="text" inputmode="decimal" placeholder="Оставьте пустым для авт. (ridge = L)" value=""></div>
+            <div class="muted" style="margin-top:6px">Если задана — считается, что конёк расположен по центру вдоль длины. Если пусто — ridge = L (полная длина).</div>
+          </div>
+        </div>
+
+        <!-- Palm -->
+        <div id="palmOptions" style="display:none" class="group">
+          <label>Количество скатов (n)</label>
+          <div class="field small"><input id="palmN" type="number" min="3" step="1" value="6"></div>
+          <div class="muted" style="margin-top:6px">Пальмовая — n скатов, приближённо разбитых по периметру.</div>
+        </div>
+
+        <!-- Premium -->
+        <div id="premiumOptions" style="display:none" class="group">
+          <label>ПРЕМИУМ: выберите режим ввода</label>
+          <div style="display:flex;gap:8px">
+            <div class="field small">
+              <select id="premiumType" style="border:0;background:transparent">
+                <option value="mono">Односкат (премиум)</option>
+                <option value="gable">Двускат (премиум)</option>
+              </select>
+            </div>
+            <div class="field small">
+              <select id="premiumInput" style="border:0;background:transparent">
+                <option value="angle">Ввод: угол (вычислить высоту)</option>
+                <option value="height">Ввод: высота (вычислить угол)</option>
+                <option value="both">Ввод: угол и высота (проверка)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            <label>Высота опоры / стены (м) (для премиум)</label>
+            <div class="field small"><input id="premHeight" type="text" inputmode="decimal" placeholder="напр., 2.5" value=""></div>
+            <div class="muted" style="margin-top:6px">Можно оставить пустой, если вводишь угол.</div>
+          </div>
+
+          <div class="muted" style="margin-top:8px">В Премиум: введи угол или высоту — программа рассчитает длину ската и дополнительные параметры.</div>
+        </div>
+
+        <div class="controls">
+          <button class="primary" id="calcBtn">Рассчитать</button>
+          <button class="ghost" id="instBtn">Моментально: выкл</button>
+          <button class="ghost" id="resetBtn">Сброс</button>
+        </div>
+
+        <div class="note">Режим "Простая" скрывает площади; "Расширенная" показывает все площади и разбивку по скатам.</div>
+      </section>
+
+      <!-- RIGHT: results -->
+      <aside class="results" aria-labelledby="results-title">
+        <div class="section">
+          <div>
+            <h3 id="results-title">Результаты</h3>
+            <div class="muted" style="font-size:13px">Округление до десятых</div>
+          </div>
+          <div>
+            <button class="ghost" id="copyBtn">Копировать</button>
+          </div>
+        </div>
+        <div class="result-list" id="results">
+          <div class="item"><div class="k">Здесь появятся результаты</div><div class="v"></div></div>
+        </div>
+
+        <div class="signature">Разработано специально для Gutko Romuald</div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ================= utility ================= */
+function el(id){ return document.getElementById(id); }
+function pNum(s){ if (s===null||s===undefined) return NaN; s=String(s).trim().replace(',','.').replace(/\s+/g,''); return parseFloat(s); }
+function fmt(v){ return isFinite(v) ? Number(v).toFixed(1) : '—'; }
+
+/* elements */
+const roofType = el('roofType');
+const lenEl = el('len'), widEl = el('wid');
+const angleVal = el('angleVal'), angleRange = el('angleRange');
+const twoOptions = el('twoOptions'), fourOptions = el('fourOptions'), palmOptions = el('palmOptions'), premiumOptions = el('premiumOptions');
+const offsetEl = el('offset'), fourMode = el('fourMode'), palmN = el('palmN');
+const ridgeLenEl = el('ridgeLen');
+
+const calcBtn = el('calcBtn'), instBtn = el('instBtn'), resetBtn = el('resetBtn');
+const resultsBox = el('results'), copyBtn = el('copyBtn');
+const modeSimple = el('modeSimple');
+
+const premiumType = el('premiumType'), premiumInput = el('premiumInput'), premHeight = el('premHeight');
+
+/* sync angle */
+angleRange.addEventListener('input', ()=> angleVal.value = Number(angleRange.value).toFixed(1));
+angleVal.addEventListener('input', ()=> { const v = pNum(angleVal.value); if (isFinite(v)) angleRange.value = v; });
+
+/* show/hide options */
+function updateOptions(){
+  const t = roofType.value;
+  twoOptions.style.display = (t==='two') ? 'block' : 'none';
+  fourOptions.style.display = (t==='four') ? 'block' : 'none';
+  palmOptions.style.display = (t==='palm') ? 'block' : 'none';
+  premiumOptions.style.display = (t==='premium') ? 'block' : 'none';
+}
+roofType.addEventListener('change', ()=>{ updateOptions(); computeAll(); });
+updateOptions();
+
+/* ========== core calculation helpers ========== */
+
+/* One-skat */
+function calcOne(L,W,aRad){
+  // height h = W * tan(a)
+  const h = W * Math.tan(aRad);
+  const slant = Math.sqrt(W*W + h*h); // slant length across width
+  const area = isFinite(L) ? slant * L : NaN;
+  return {height:h, slant:slant, areas:[{name:'Скат', area:area}], total: area};
+}
+
+/* Two-skat */
+function calcTwo(L,W,aRad,offset){
+  const half = W/2;
+  if (!isFinite(offset)) offset = 0;
+  if (offset > half) offset = half;
+  if (offset < -half) offset = -half;
+  const left_span = half + offset;
+  const right_span = half - offset;
+  const hL = left_span * Math.tan(aRad);
+  const hR = right_span * Math.tan(aRad);
+  const slL = Math.sqrt(left_span*left_span + hL*hL);
+  const slR = Math.sqrt(right_span*right_span + hR*hR);
+  const areaL = slL * L;
+  const areaR = slR * L;
+  return {
+    height: Math.max(hL,hR),
+    slants: [{side:'Левый', span:left_span, h:hL, slant:slL, area:areaL},
+             {side:'Правый', span:right_span, h:hR, slant:slR, area:areaR}],
+    total: areaL + areaR
+  };
+}
+
+/* Four-skat (вальмовая) with optional ridge length */
+function calcFour(L,W,aRad,mode,ridgeManual){
+  if (mode === 'hip'){
+    // ridgeManual: if NaN or not set => ridge = L
+    let ridge = isFinite(pNum(ridgeManual)) ? pNum(ridgeManual) : L;
+    if (!isFinite(ridge) || ridge <= 0) ridge = L;
+    if (ridge > L) ridge = L; // cannot be longer than L
+    const halfW = W/2;
+    const h = halfW * Math.tan(aRad);
+    // two long side slopes, each along ridge length:
+    const slSide = Math.sqrt(halfW*halfW + h*h); // slant across half width
+    const areaSide = slSide * ridge; // each long slope area approximated as slant * ridge
+    // two end (hip) slopes: each end length along length = (L - ridge)/2
+    const endLenAlong = (L - ridge) / 2;
+    // approximate slant for end hip as sqrt( (endLenAlong)^2 + h^2 )
+    const slEnd = Math.sqrt(Math.max(endLenAlong,0)*Math.max(endLenAlong,0) + h*h);
+    // approximate area of each hip end = 0.5 * slEnd * W  (triangular approximation)
+    const areaEnd = 0.5 * slEnd * W;
+    const total = 2*areaSide + 2*areaEnd;
+    return {
+      height: h,
+      ridge: ridge,
+      slants: [
+        {name:'Длинный скат (по коньку)', slant:slSide, count:2, note:'длина = ridge'},
+        {name:'Вальмовый торец (прибл.)', slant:slEnd, count:2, note:'основание ≈ W'}
+      ],
+      areas: [
+        {name:`2 длинных ската (ridge=${fmt(ridge)} м)`, area:2*areaSide},
+        {name:'2 торцевых ската (прибл.)', area:2*areaEnd}
+      ],
+      total: total
+    };
+  } else {
+    // pyramid: classical hip where ridge = 0 (peak in center), 4 ската
+    const halfL = L/2, halfW = W/2;
+    const minHalf = Math.min(halfL, halfW);
+    const h = minHalf * Math.tan(aRad);
+    const slantL = Math.sqrt(halfW*halfW + h*h);
+    const slantW = Math.sqrt(halfL*halfL + h*h);
+    const areaL = 0.5 * slantL * L; // two
+    const areaW = 0.5 * slantW * W; // two
+    const total = 2*areaL + 2*areaW;
+    return {
+      height: h,
+      slants: [
+        {name:'Скат по длине (прибл.)', slant:slantL, count:2},
+        {name:'Скат по ширине (прибл.)', slant:slantW, count:2}
+      ],
+      areas: [{name:'2 ската (длина)', area:2*areaL},{name:'2 ската (ширина)', area:2*areaW}],
+      total: total
+    };
+  }
+}
+
+/* Palm (n-skat) */
+function calcPalm(L,W,aRad,n){
+  if (n < 3) n = 3;
+  const halfL = L/2, halfW = W/2;
+  const minHalf = Math.min(halfL, halfW);
+  const h = minHalf * Math.tan(aRad);
+  const perim = 2*(L+W);
+  const base = perim / n;
+  const slant = Math.sqrt(minHalf*minHalf + h*h);
+  const areaOne = 0.5 * base * slant;
+  const total = areaOne * n;
+  const areas = [];
+  for (let i=1;i<=n;i++) areas.push({name:`Скат ${i}`, area:areaOne});
+  return {height:h, slant:slant, base:base, areas:areas, total: total};
+}
+
+/* Premium calculations for mono/gable where user may input angle or height */
+function premiumMono(L,W, inputMode, angleDeg, inputHeight){
+  // span = W
+  const span = W;
+  if (inputMode === 'angle'){
+    const aRad = angleDeg * Math.PI / 180;
+    const h = span * Math.tan(aRad);
+    const sl = Math.sqrt(span*span + h*h);
+    const area = isFinite(L) ? sl * L : NaN;
+    return {height:h, angle:angleDeg, slant:sl, area:area};
+  } else if (inputMode === 'height'){
+    const h = inputHeight;
+    const aRad = Math.atan(h / span);
+    const angle = aRad * 180 / Math.PI;
+    const sl = Math.sqrt(span*span + h*h);
+    const area = isFinite(L) ? sl * L : NaN;
+    return {height:h, angle:angle, slant:sl, area:area};
+  } else { // both
+    const aRad = angleDeg * Math.PI / 180;
+    const hFromAngle = span * Math.tan(aRad);
+    const sl = Math.sqrt(span*span + hFromAngle*hFromAngle);
+    const area = isFinite(L) ? sl * L : NaN;
+    return {height:hFromAngle, angle:angleDeg, slant:sl, area:area};
+  }
+}
+
+function premiumGable(L,W, inputMode, angleDeg, inputHeight, offset){
+  // Similar to calcTwo but allow input angle or height
+  const half = W/2;
+  const left_span = half + offset;
+  const right_span = half - offset;
+  if (inputMode === 'angle'){
+    const aRad = angleDeg * Math.PI / 180;
+    const hL = left_span * Math.tan(aRad);
+    const hR = right_span * Math.tan(aRad);
+    const slL = Math.sqrt(left_span*left_span + hL*hL);
+    const slR = Math.sqrt(right_span*right_span + hR*hR);
+    return {height:Math.max(hL,hR), slants:[{side:'Левый',h:hL,slant:slL},{side:'Правый',h:hR,slant:slR}]};
+  } else if (inputMode === 'height'){
+    const h = inputHeight;
+    // compute angle from the span that produced that height: choose effective span? we'll compute two angles
+    const aL = Math.atan(h / left_span) * 180 / Math.PI;
+    const aR = Math.atan(h / right_span) * 180 / Math.PI;
+    const slL = Math.sqrt(left_span*left_span + h*h);
+    const slR = Math.sqrt(right_span*right_span + h*h);
+    return {height:h, angles:{left:aL,right:aR}, slants:[{side:'Левый',h:h,slant:slL},{side:'Правый',h:h,slant:slR}]};
+  } else {
+    // both
+    const aRad = angleDeg * Math.PI / 180;
+    const hL = left_span * Math.tan(aRad);
+    const hR = right_span * Math.tan(aRad);
+    const slL = Math.sqrt(left_span*left_span + hL*hL);
+    const slR = Math.sqrt(right_span*right_span + hR*hR);
+    return {height:Math.max(hL,hR), angle:angleDeg, slants:[{side:'Левый',h:hL,slant:slL},{side:'Правый',h:hR,slant:slR}]};
+  }
+}
+
+/* ========== main compute function ========== */
+function computeAll(){
+  const L = pNum(lenEl.value);
+  const W = pNum(widEl.value);
+  const aDeg = pNum(angleVal.value);
+  const aRad = aDeg * Math.PI / 180;
+  const type = roofType.value;
+  const mode = modeSimple.value; // simple/advanced
+
+  // basic validation
+  if (!isFinite(W) || W <= 0) { resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите корректную ширину W</div></div>`; return; }
+  if (type !== 'one' && type !== 'palm' && type !== 'premium' && (!isFinite(L) || L <= 0)) { resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите корректную длину L</div></div>`; return; }
+
+  let html = '';
+
+  if (type === 'one'){
+    // one-skat
+    if (!isFinite(aDeg)) { resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите угол</div></div>`; return; }
+    const r = calcOne(L,W,aRad);
+    html += `<div class="item"><div class="k">Тип</div><div class="v">Односкатная</div></div>`;
+    html += `<div class="item"><div class="k">Высота стенки</div><div class="v">${fmt(r.height)} м</div></div>`;
+    html += `<div class="item"><div class="k">Длина стропила (slant)</div><div class="v">${fmt(r.slant)} м</div></div>`;
+    if (isFinite(r.total) && mode === 'advanced') html += `<div class="item"><div class="k">Площадь ската</div><div class="v">${fmt(r.total)} м²</div></div>`;
+    if (!isFinite(r.total)) html += `<div class="item"><div class="k">Площадь ската</div><div class="v">L не задана</div></div>`;
+  }
+  else if (type === 'two'){
+    if (!isFinite(aDeg)) { resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите угол</div></div>`; return; }
+    const offset = pNum(offsetEl.value);
+    const r = calcTwo(L,W,aRad,offset);
+    html += `<div class="item"><div class="k">Тип</div><div class="v">Двускатная</div></div>`;
+    html += `<div class="item"><div class="k">Макс. высота</div><div class="v">${fmt(r.height)} м</div></div>`;
+    r.slants.forEach(s=>{
+      html += `<div class="item"><div class="k">${s.side} — span</div><div class="v">${fmt(s.span)} м</div></div>`;
+      html += `<div class="item"><div class="k">${s.side} — высота h</div><div class="v">${fmt(s.h)} м</div></div>`;
+      html += `<div class="item"><div class="k">${s.side} — длина стропила</div><div class="v">${fmt(s.slant)} м</div></div>`;
+      if (mode === 'advanced') html += `<div class="item"><div class="k">${s.side} — площадь</div><div class="v">${fmt(s.area)} м²</div></div>`;
+    });
+    html += `<div class="item"><div class="k">Итого площадь</div><div class="v">${fmt(r.total)} м²</div></div>`;
+  }
+  else if (type === 'four'){
+    if (!isFinite(aDeg)) { resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите угол</div></div>`; return; }
+    const fm = fourMode.value;
+    const ridgeManual = ridgeLenEl.value;
+    const r = calcFour(L,W,aRad,fm,ridgeManual);
+    html += `<div class="item"><div class="k">Тип</div><div class="v">${fm==='hip' ? 'Вальмовая' : 'Шатровая'}</div></div>`;
+    html += `<div class="item"><div class="k">Высота</div><div class="v">${fmt(r.height)} м</div></div>`;
+    if (fm === 'hip') html += `<div class="item"><div class="k">Длина конька (используется)</div><div class="v">${fmt(r.ridge)} м</div></div>`;
+    r.slants.forEach(s=>{
+      html += `<div class="item"><div class="k">${s.name}${s.count?(' (шт: '+s.count+')'):''}</div><div class="v">${fmt(s.slant)} м</div></div>`;
+    });
+    if (mode === 'advanced') {
+      r.areas.forEach(a0 => html += `<div class="item"><div class="k">${a0.name}</div><div class="v">${fmt(a0.area)} м²</div></div>`);
+      html += `<div class="item"><div class="k">Итого площадь</div><div class="v">${fmt(r.total)} м²</div></div>`;
+    }
+  }
+  else if (type === 'palm'){
+    if (!isFinite(aDeg)) { resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите угол</div></div>`; return; }
+    let n = parseInt(palmN.value) || 6;
+    const r = calcPalm(L,W,aRad,n);
+    html += `<div class="item"><div class="k">Тип</div><div class="v">Пальмовая (n=${n})</div></div>`;
+    html += `<div class="item"><div class="k">Высота</div><div class="v">${fmt(r.height)} м</div></div>`;
+    html += `<div class="item"><div class="k">Длина стропила (прибл.)</div><div class="v">${fmt(r.slant)} м</div></div>`;
+    if (mode === 'advanced') {
+      r.areas.forEach(s => html += `<div class="item"><div class="k">${s.name}</div><div class="v">${fmt(s.area)} м²</div></div>`);
+      html += `<div class="item"><div class="k">Итого</div><div class="v">${fmt(r.total)} м²</div></div>`;
+    } else {
+      html += `<div class="item"><div class="k">Итого (прибл.)</div><div class="v">${fmt(r.total)} м²</div></div>`;
+    }
+  }
+  else if (type === 'premium'){
+    // premium: handle mono/gable with choice of input
+    const pType = premiumType.value;
+    const pMode = premiumInput.value;
+    const pH = pNum(premHeight.value);
+    if (pType === 'mono'){
+      // For mono: span = W
+      if (pMode === 'angle' && !isFinite(aDeg)){ resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите угол</div></div>`; return; }
+      if (pMode === 'height' && !isFinite(pH)){ resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите высоту</div></div>`; return; }
+      const res = premiumMono(L,W,pMode,aDeg,pH);
+      html += `<div class="item"><div class="k">Премиум — Односкат</div><div class="v"></div></div>`;
+      html += `<div class="item"><div class="k">Высота</div><div class="v">${fmt(res.height)} м</div></div>`;
+      html += `<div class="item"><div class="k">Угол</div><div class="v">${fmt(res.angle||aDeg)} °</div></div>`;
+      html += `<div class="item"><div class="k">Длина стропила</div><div class="v">${fmt(res.slant)} м</div></div>`;
+      if (isFinite(res.area)) html += `<div class="item"><div class="k">Площадь</div><div class="v">${fmt(res.area)} м²</div></div>`;
+      else html += `<div class="item"><div class="k">Площадь</div><div class="v">L не задана</div></div>`;
+    } else {
+      // premium gable
+      const offset = pNum(offsetEl.value);
+      if (pMode === 'angle' && !isFinite(aDeg)){ resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите угол</div></div>`; return; }
+      if (pMode === 'height' && !isFinite(pH)){ resultsBox.innerHTML = `<div class="item"><div class="k">Ошибка</div><div class="v">Введите высоту</div></div>`; return; }
+      const res = premiumGable(L,W,pMode,aDeg,pH,offset);
+      html += `<div class="item"><div class="k">Премиум — Двускат</div><div class="v"></div></div>`;
+      html += `<div class="item"><div class="k">Высота (max)</div><div class="v">${fmt(res.height||res.slants?.[0]?.h||pH)} м</div></div>`;
+      if (res.angles) html += `<div class="item"><div class="k">Угол (лев/прав)</div><div class="v">${fmt(res.angles.left)}° / ${fmt(res.angles.right)}°</div></div>`;
+      (res.slants||[]).forEach(s=>{
+        html += `<div class="item"><div class="k">${s.side} — высота</div><div class="v">${fmt(s.h)} м</div></div>`;
+        html += `<div class="item"><div class="k">${s.side} — длина стропила</div><div class="v">${fmt(s.slant)} м</div></div>`;
+      });
+    }
+  }
+
+  resultsBox.innerHTML = html;
+}
+
+/* event listeners */
+calcBtn.addEventListener('click', computeAll);
+
+let instant = false;
+instBtn.addEventListener('click', ()=>{
+  instant = !instant;
+  instBtn.textContent = instant ? 'Моментально: вкл' : 'Моментально: выкл';
+  instBtn.classList.toggle('ghost', !instant);
+  if (instant) {
+    [lenEl,widEl,angleVal,offsetEl,ridgeLenEl,palmN,premHeight].forEach(x=> x && x.addEventListener('input', computeAll));
+    angleRange.addEventListener('input', computeAll);
+    roofType.addEventListener('change', computeAll);
+    premiumType.addEventListener('change', computeAll);
+    premiumInput.addEventListener('change', computeAll);
+    computeAll();
+  } else {
+    [lenEl,widEl,angleVal,offsetEl,ridgeLenEl,palmN,premHeight].forEach(x=> x && x.removeEventListener('input', computeAll));
+    angleRange.removeEventListener('input', computeAll);
+  }
+});
+
+resetBtn.addEventListener('click', ()=>{
+  lenEl.value = '8'; widEl.value = '6'; angleRange.value='23'; angleVal.value='23';
+  roofType.value='one'; offsetEl.value='0'; fourMode.value='hip'; palmN.value='6'; ridgeLenEl.value=''; modeSimple.value='simple';
+  premiumType.value='mono'; premiumInput.value='angle'; premHeight.value='';
+  updateOptions(); computeAll();
+});
+
+copyBtn.addEventListener('click', ()=>{
+  const txt = resultsBox.innerText || resultsBox.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(()=> alert('Результаты скопированы в буфер обмена.'));
+  } else {
+    prompt('Скопируйте результаты вручную:', txt);
+  }
+});
+
+/* update options */
+function updateOptions(){
+  twoOptions.style.display = (roofType.value==='two') ? 'block' : 'none';
+  fourOptions.style.display = (roofType.value==='four') ? 'block' : 'none';
+  palmOptions.style.display = (roofType.value==='palm') ? 'block' : 'none';
+  premiumOptions.style.display = (roofType.value==='premium') ? 'block' : 'none';
+}
+roofType.addEventListener('change', ()=>{ updateOptions(); computeAll(); });
+
+/* initial */
+angleVal.value = angleRange.value;
+updateOptions();
+computeAll();
+
+</script>
+</body>
+</html>
